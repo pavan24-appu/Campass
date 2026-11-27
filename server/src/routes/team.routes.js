@@ -1,0 +1,11 @@
+import { Router } from 'express';
+import { wrap } from '../utils/async.js';
+import { requireAuth, requireRole } from '../middleware/auth.js';
+import * as c from '../controllers/team.controller.js';
+const r = Router();
+r.use(requireAuth, requireRole('STUDENT', 'ORGANIZER', 'ADMIN'));
+r.post('/', wrap(c.createTeam)); r.post('/join', wrap(c.joinTeam)); r.get('/invite/:code', wrap(c.previewInvite));
+r.post('/:id/leave', wrap(c.leaveTeam)); r.post('/:id/checkout', wrap(c.checkout)); r.patch('/:id/submission', wrap(c.submitProject));
+r.get('/my/:eventId', wrap(c.myTeam)); r.get('/pool/:eventId', wrap(c.teammatePool)); r.get('/mine/:eventId', wrap(c.myTeamReg));
+r.post('/swap', requireRole('ORGANIZER', 'ADMIN'), wrap(c.swapMember));
+export default r;

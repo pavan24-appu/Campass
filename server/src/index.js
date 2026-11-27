@@ -1,0 +1,18 @@
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import mongoose from 'mongoose';
+import { env } from './config/env.js';
+import api from './routes/index.js';
+import { errorHandler, notFound } from './middleware/error.js';
+import { startJobs } from './jobs/expiry.job.js';
+import { startPostEventJobs } from './jobs/postevent.job.js';
+const app = express();
+app.set('trust proxy', 1);
+app.use(helmet()); app.use(cors({ origin: env.clientOrigin, credentials: true }));
+app.use(express.json({ limit: '200kb' }));
+app.get('/healthz', (_q, r) => r.json({ ok: true }));
+app.use('/api', api); app.use(notFound); app.use(errorHandler);
+await mongoose.connect(env.mongo); await mongoose.syncIndexes();
+startJobs(); startPostEventJobs();
+app.listen(env.port, () => console.log(`Campass API on :${env.port}`));

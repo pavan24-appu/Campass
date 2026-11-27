@@ -1,0 +1,30 @@
+import { Router } from 'express';
+import { wrap } from '../utils/async.js';
+import { requireAuth, requireRole } from '../middleware/auth.js';
+import auth from './auth.routes.js'; import regs from './registration.routes.js'; import pays from './payment.routes.js'; import teams from './team.routes.js';
+import * as e from '../controllers/event.controller.js'; import * as m from '../controllers/misc.controller.js'; import * as p from '../controllers/payment.controller.js';
+const api = Router();
+api.use('/auth', auth); api.use('/registrations', regs); api.use('/payments', pays); api.use('/teams', teams);
+api.get('/certificates/verify/:id', wrap(m.verifyCertificate));                            // public, minimal data
+api.use(requireAuth);
+// events
+api.get('/events', wrap(e.listEvents)); api.get('/events/:id', wrap(e.getEvent));
+api.post('/events/:id/bookmark', wrap(e.bookmark)); api.post('/events/:id/feedback', wrap(e.rate));
+api.get('/announcements', wrap(m.feed));
+api.get('/certificates/mine', wrap(m.myCertificates)); api.get('/certificates/:regId/pdf', wrap(m.certificatePdf));
+// organizer
+const org = [requireRole('ORGANIZER', 'ADMIN')];
+api.post('/events', ...org, wrap(e.createEvent)); api.patch('/events/:id', ...org, wrap(e.updateEvent)); api.post('/events/:id/submit', ...org, wrap(e.submitForApproval));
+api.get('/organizer/events/:id/stats', ...org, wrap(e.stats)); api.post('/organizer/events/:id/kill-switch', ...org, wrap(e.killSwitch));
+api.post('/organizer/events/:id/broadcast', ...org, wrap(e.broadcast)); api.post('/organizer/events/:id/resync', ...org, wrap(e.resync));
+api.get('/organizer/events/:id/export.csv', ...org, wrap(e.exportCsv)); api.post('/organizer/events/:id/certificates', ...org, wrap(e.sendCertificates));
+// UPI payment verification
+api.get('/organizer/payments', ...org, wrap(p.reviewQueue)); api.post('/organizer/payments/:id/decision', ...org, wrap(p.review));
+// scanner: the ONLY thing a volunteer can reach besides their own profile
+const gate = [requireRole('VOLUNTEER', 'ORGANIZER', 'ADMIN')];
+api.post('/scanner/scan', ...gate, wrap(m.scan)); api.get('/scanner/events', ...gate, wrap(m.scannerEvents)); api.get('/scanner/logs/:eventId', ...gate, wrap(m.logs));
+// admin
+const adm = [requireRole('ADMIN')];
+api.get('/admin/events/pending', ...adm, wrap(e.pendingEvents)); api.post('/admin/events/:id/decision', ...adm, wrap(e.decide));
+api.post('/admin/roles', ...adm, wrap(m.setRole)); api.post('/admin/announcements', ...adm, wrap(m.globalAnnounce));
+export default api;
