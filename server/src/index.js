@@ -15,4 +15,4 @@ app.get('/healthz', (_q, r) => r.json({ ok: true }));
 app.use('/api', api); app.use(notFound); app.use(errorHandler);
 await mongoose.connect(env.mongo); await mongoose.syncIndexes();
 startJobs(); startPostEventJobs();
-app.listen(env.port, () => console.log(`Campass API on :${env.port}`));
+app.listen(process.env.PORT || 10000, () => console.log(`Campass API on :${process.env.PORT || 10000}`));
