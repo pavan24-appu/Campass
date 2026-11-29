@@ -3,6 +3,8 @@ import { api } from '../api';
 import { useApp } from '../context/AppContext';
 import { fmt, price } from '../components/Common';
 import EventForm from '../components/EventForm';
+import NoticeManager from '../components/NoticeManager';
+import { Link, useLocation } from 'react-router-dom';
 import { saveCsv, matches } from '../utils';
 
 const STATUS = { APPROVED: ['Live', 'ok'], DRAFT: ['Draft', 'warn'], PENDING_APPROVAL: ['Waiting', 'warn'], REJECTED: ['Rejected', 'warn'] };
@@ -63,14 +65,6 @@ function People() {
     <button className="btn brand">Save role</button></form>;
 }
 
-function Announce() {
-  const { notify } = useApp(); const [message, setMessage] = useState(''); const [urgent, setUrgent] = useState(false);
-  const send = async () => { try { await api.announce({ message, urgent }); setMessage(''); setUrgent(false); notify({ text: 'Announcement posted' }); } catch (x) { notify({ text: x.message }); } };
-  return <div className="card"><div className="field"><label>Message to all students (shown in the app)</label><textarea rows={4} maxLength={600} value={message} onChange={e => setMessage(e.target.value)} /></div>
-    <label className="row" style={{ marginBottom: 10 }}><input type="checkbox" style={{ width: 'auto' }} checked={urgent} onChange={e => setUrgent(e.target.checked)} /> Mark urgent</label>
-    <button className="btn brand" disabled={message.trim().length < 3} onClick={send}>Post</button></div>;
-}
-
 const ROLES = ['STUDENT', 'VOLUNTEER', 'ORGANIZER', 'ADMIN'];
 function Users() {
   const { notify } = useApp(); const [users, setUsers] = useState(null); const [q, setQ] = useState(''); const [role, setRole] = useState('');
@@ -92,9 +86,10 @@ function Users() {
   </section>;
 }
 
-const TABS = { Events, Users, People, Announce };
+const TABS = { Events, Users, People, Notices: NoticeManager };
 export default function Admin() {
-  const [tab, setTab] = useState('Events'); const Tab = TABS[tab];
-  return <main className="wrap stack"><h1>Admin Panel</h1>
+  const wanted = new URLSearchParams(useLocation().search).get('tab');
+  const [tab, setTab] = useState(TABS[wanted] ? wanted : 'Events'); const Tab = TABS[tab];
+  return <main className="wrap stack"><div className="row between wrapflex"><h1>Admin Panel</h1><Link to="/invitations" className="btn ghost sm" style={{ textDecoration: 'none' }}>WhatsApp invitations</Link></div>
     <div><div className="tabs">{Object.keys(TABS).map(t => <button key={t} className={t === tab ? 'on' : ''} onClick={() => setTab(t)}>{t}</button>)}</div><Tab /></div></main>;
 }

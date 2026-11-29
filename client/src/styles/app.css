@@ -166,6 +166,8 @@ table{border-collapse:collapse;width:100%}td,th{padding:9px;border-bottom:1px so
 .footer a{color:var(--link);text-decoration:none;font-weight:500}.footer a:hover{text-decoration:underline}.footer a.logo{color:var(--fg);text-decoration:none}
 .footer-base{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:28px;padding-top:16px}
 
+.preview{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 0;padding:14px;border-radius:16px;background:var(--okbg);font-size:14.5px}
+
 /* ---------- closing animations ---------- */
 .leaving{pointer-events:none}
 .drawer.leaving{animation:slide-out .26s cubic-bezier(.4,0,1,1) forwards}

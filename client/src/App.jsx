@@ -8,7 +8,7 @@ import TabBar from './components/TabBar';
 import { Toast } from './components/Common';
 import Home from './pages/Home'; import EventDetail from './pages/EventDetail'; import Passes from './pages/Passes'; import Scanner from './pages/Scanner';
 import Organizer from './pages/Organizer'; import Admin from './pages/Admin'; import Account from './pages/Account'; import Login from './pages/Login';
-import Registrations from './pages/Registrations'; import Payments from './pages/Payments';
+import Invitations from './pages/Invitations'; import Registrations from './pages/Registrations'; import Payments from './pages/Payments';
 import { Announcements, Calendar, MyTeams, JoinInvite } from './pages/Misc';
 // Client guards are UX only – the server enforces every role check.
 const Guard = ({ roles, children }) => { const { user, loading, effectiveRole } = useApp(); const loc = useLocation();
@@ -30,6 +30,7 @@ export default function App() {
     <Route path="/organizer" element={<Guard roles={['ORGANIZER', 'ADMIN']}><Organizer /></Guard>} />
     <Route path="/payments" element={<Guard><Payments /></Guard>} />
     <Route path="/registrations" element={<Guard roles={['VOLUNTEER', 'ADMIN']}><Registrations /></Guard>} />
+    <Route path="/invitations" element={<Guard roles={['ORGANIZER', 'ADMIN']}><Invitations /></Guard>} />
     <Route path="/admin" element={<Guard roles={['ADMIN']}><Admin /></Guard>} />
     <Route path="*" element={<Navigate to="/" />} /></Routes><Footer /><TabBar /><PayModal /><Toast toast={toast} clear={() => notify(null)} /></>;
 }

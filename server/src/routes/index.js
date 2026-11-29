@@ -4,6 +4,7 @@ import { requireAuth, requireRole } from '../middleware/auth.js';
 import auth from './auth.routes.js'; import regs from './registration.routes.js'; import pays from './payment.routes.js'; import teams from './team.routes.js';
 import * as e from '../controllers/event.controller.js'; import * as m from '../controllers/misc.controller.js'; import * as p from '../controllers/payment.controller.js'; import * as a from '../controllers/adminEvent.controller.js';
 import * as ppl from '../controllers/people.controller.js';
+import * as notice from '../controllers/notice.controller.js'; import * as inv from '../controllers/invite.controller.js';
 const api = Router();
 api.use('/auth', auth); api.use('/registrations', regs); api.use('/payments', pays); api.use('/teams', teams);
 api.get('/certificates/verify/:id', wrap(m.verifyCertificate));                            // public, minimal data
@@ -32,6 +33,10 @@ api.get('/admin/events', ...adm, wrap(a.listAll)); api.post('/admin/events', ...
 api.post('/admin/events/:id/publish', ...adm, wrap(a.publish)); api.delete('/admin/events/:id', ...adm, wrap(a.remove));
 api.get('/admin/events/pending', ...adm, wrap(e.pendingEvents)); api.post('/admin/events/:id/decision', ...adm, wrap(e.decide));
 api.post('/admin/roles', ...adm, wrap(m.setRole)); api.post('/admin/announcements', ...adm, wrap(m.globalAnnounce));
+// admin only: manage notifications
+api.get('/admin/announcements', ...adm, wrap(notice.list)); api.put('/admin/announcements/:id', ...adm, wrap(notice.update)); api.delete('/admin/announcements/:id', ...adm, wrap(notice.remove));
+// WhatsApp invitations: admins and organisers
+api.get('/invites/events', ...org, wrap(inv.events)); api.get('/invites/events/:id', ...org, wrap(inv.recipients)); api.post('/invites/registrations/:id/opened', ...org, wrap(inv.opened));
 // who registered: admins and volunteers
 const staff = [requireRole('ADMIN', 'VOLUNTEER')];
 api.get('/staff/events', ...staff, wrap(ppl.staffEvents)); api.get('/staff/events/:id/participants', ...staff, wrap(ppl.participants));

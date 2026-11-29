@@ -9,7 +9,7 @@ import Event from '../models/Event.js';
 
 export async function feed(req, res) {
   const mine = await Registration.find({ userId: req.user._id, status: 'CONFIRMED' }).distinct('eventId');
-  const a = await Announcement.find({ $or: [{ scope: 'GLOBAL' }, { scope: 'EVENT', eventId: { $in: mine } }] }).sort({ createdAt: -1 }).limit(50).lean(); res.json({ announcements: a });
+  const a = await Announcement.find({ hidden: { $ne: true }, $or: [{ scope: 'GLOBAL' }, { scope: 'EVENT', eventId: { $in: mine } }] }).sort({ createdAt: -1 }).limit(50).lean(); res.json({ announcements: a });
 }
 export async function globalAnnounce(req, res) {
   const b = z.object({ message: z.string().min(3).max(600), urgent: z.boolean().default(false) }).parse(req.body);

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api } from '../api';
 import { useApp } from '../context/AppContext';
 import { Accordion } from '../components/Common';
@@ -8,7 +9,7 @@ export default function Organizer() {
   useEffect(() => { api.events().then(r => { setEvents(r.events); setId(r.events[0]?._id); }); }, []);
   const load = () => id && api.stats(id).then(setS); useEffect(() => { load(); }, [id]);
   const max = Math.max(1, ...(s?.perDay || []).map(d => d.n));
-  return <main className="wrap stack"><h1>Organizer Dashboard</h1>
+  return <main className="wrap stack"><div className="row between wrapflex"><h1>Organizer Dashboard</h1><Link to="/invitations" className="btn brand sm" style={{ textDecoration: 'none' }}>WhatsApp invitations</Link></div>
     <PaymentReview onReviewed={load} />
     <select value={id} onChange={e => setId(e.target.value)}>{events.map(e => <option key={e._id} value={e._id}>{e.title}</option>)}</select>
     {s && <><div className="grid"><div className="card"><div className="muted">Confirmed</div><h1>{s.confirmed}</h1><div className="muted">{s.availableSeats}/{s.capacity} slots free</div></div>

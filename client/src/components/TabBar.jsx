@@ -13,7 +13,7 @@ export default function TabBar() {
   const account = { to: '/account/passport', label: 'Account', Icon: UserIcon, on: starts('/account', '/payments') };
   const m = MANAGE[effectiveRole];
   const items = m
-    ? [home, { to: '/scanner', label: 'Scan', Icon: QrIcon, on: starts('/scanner') }, { to: m[0], label: m[1], Icon: ManageIcon, on: starts(m[0]) }, passes, account]
+    ? [home, { to: '/scanner', label: 'Scan', Icon: QrIcon, on: starts('/scanner') }, { to: m[0], label: m[1], Icon: ManageIcon, on: starts(m[0], ...(effectiveRole === 'VOLUNTEER' ? [] : ['/invitations'])) }, passes, account]
     : [home, { to: '/calendar', label: 'Calendar', Icon: CalendarIcon, on: starts('/calendar') }, passes, { to: '/my-teams', label: 'Teams', Icon: TeamIcon, on: starts('/my-teams') }, account];
   const active = items.findIndex(x => x.on);
   return <nav className="tabbar" aria-label="Main">

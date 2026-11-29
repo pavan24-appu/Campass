@@ -29,5 +29,5 @@ export default function Header({ hasUrgent }) {
     <h4>Personal</h4><L to="/passes">My Passes (QR Wallet)</L>{user?.role !== 'VOLUNTEER' && <L to="/payments">My Payments</L>}<L to="/my-teams">My Teams</L><L to="/calendar">Campus Calendar</L><L to="/announcements">Announcements Feed</L>
     {['VOLUNTEER', 'ORGANIZER', 'ADMIN'].includes(role) && <><h4>Staff</h4><L to="/scanner">Launch QR Scanner</L></>}
     {['VOLUNTEER', 'ADMIN'].includes(role) && <L to="/registrations">Event Registrations</L>}
-    {['ORGANIZER', 'ADMIN'].includes(role) && <L to="/organizer">Organizer Dashboard</L>}{role === 'ADMIN' && <L to="/admin">Admin Panel (create events)</L>}</aside></>}</>;
+    {['ORGANIZER', 'ADMIN'].includes(role) && <L to="/organizer">Organizer Dashboard</L>}{['ORGANIZER', 'ADMIN'].includes(role) && <L to="/invitations">WhatsApp Invitations</L>}{role === 'ADMIN' && <L to="/admin">Admin Panel (create events)</L>}</aside></>}</>;
 }
