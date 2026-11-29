@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import Payment from '../models/Payment.js';
 import Event from '../models/Event.js';
+import Team from '../models/Team.js';
 import { env } from '../config/env.js';
 import { HttpError } from '../utils/async.js';
 import { createOrderFor, submitUtr, approvePayment, rejectPayment } from '../services/payment.service.js';
@@ -35,16 +36,33 @@ export async function review(req, res) {
   if (!b.reason) throw new HttpError(400, 'Give a reason');
   res.json(await rejectPayment({ paymentId: pay._id, reviewer: req.user, reason: b.reason }));
 }
-// GET /api/payments/mine
+// GET /api/payments/mine – my own payments, plus the payment status of teams I lead
 export async function myPayments(req, res) {
-  const p = await Payment.find({ userId: req.user._id, status: { $ne: 'CREATED' } }).populate('eventId', 'title').sort({ createdAt: -1 }).lean();
-  res.json({ payments: p });
+  const found = await Payment.find({ userId: req.user._id, status: { $ne: 'CREATED' } })
+    .populate('eventId', 'title venue startTime').populate('teamId', 'teamName paymentMode').populate('registrationId', 'status').sort({ createdAt: -1 }).lean();
+  const payments = found.map(({ reviewedBy, ...p }) => p);
+
+  const led = await Team.find({ leaderId: req.user._id }).populate('eventId', 'title fee').populate('members.userId', 'fullName usn').sort({ createdAt: -1 }).lean();
+  const paidTeams = led.filter(t => t.eventId && t.eventId.fee > 0);
+  const teamPays = await Payment.find({ teamId: { $in: paidTeams.map(t => t._id) }, status: { $ne: 'CREATED' } }).sort({ createdAt: 1 }).select('teamId userId status amount processedAt').lean();
+  const teams = paidTeams.map(t => {
+    const mine = teamPays.filter(p => String(p.teamId) === String(t._id));
+    const latest = (userId) => mine.filter(p => String(p.userId) === String(userId)).pop();       // oldest first, so pop = newest
+    const split = t.paymentMode === 'SPLIT_PAY';
+    // teammates see only status and amount here, never each other's UTR
+    const members = t.members.filter(m => m.userId).map(m => {
+      const p = latest(split ? m.userId._id : t.leaderId);
+      return { name: m.userId.fullName, usn: m.userId.usn, isLeader: String(m.userId._id) === String(t.leaderId), status: p?.status || 'NOT_PAID', ...(split && p && { amount: p.amount }) };
+    });
+    return { _id: t._id, teamName: t.teamName, event: t.eventId.title, paymentMode: t.paymentMode, members };
+  });
+  res.json({ payments, teams });
 }
 // GET /api/payments/:id/receipt  – PDF, only for verified payments
 export async function receipt(req, res) {
   const pay = await Payment.findOne({ _id: id.parse(req.params.id), userId: req.user._id, status: { $in: ['CAPTURED', 'REFUNDED'] } });
   if (!pay) throw new HttpError(404, 'Receipt not found');
-  if (!pay.receiptNo) { pay.receiptNo = `CP-${new Date().getFullYear()}-${pay._id.toString().slice(-6).toUpperCase()}`; pay.receiptUrl = `${env.baseUrl}/account/payments`; await pay.save(); }
+  if (!pay.receiptNo) { pay.receiptNo = `CP-${new Date().getFullYear()}-${pay._id.toString().slice(-6).toUpperCase()}`; pay.receiptUrl = `${env.baseUrl}/payments`; await pay.save(); }
   const event = await Event.findById(pay.eventId).lean();
   res.setHeader('Content-Type', 'application/pdf'); res.setHeader('Content-Disposition', `attachment; filename="${pay.receiptNo}.pdf"`);
   receiptPdf({ payment: pay, event, user: req.user }).pipe(res);

@@ -6,6 +6,7 @@ import User from '../models/User.js';
 import { signQr, sha256 } from '../utils/crypto.js';
 import { enqueue } from '../utils/queue.js';
 import { sendPassEmail } from './pass.service.js';
+import { sendWhatsAppPass } from './whatsapp.service.js';
 import { appendRegistrationRows } from './sheets.service.js';
 
 export const LOCK_MS = 15 * 60 * 1000;                 // time to pay and enter the UTR
@@ -33,6 +34,7 @@ export async function confirmRegistration(regId) {
 // Fire-and-forget side effects (email PDF pass + sheet row). Never awaited by request handlers.
 export function postConfirmEffects(regId) {
   enqueue('pass-email', () => sendPassEmail(regId));
+  enqueue('pass-whatsapp', () => sendWhatsAppPass(regId));
   enqueue('sheet-append', () => appendRegistrationRows(regId));
 }
 export const qrTokenFor = (reg) => signQr({ regId: reg._id, eventId: reg.eventId, userId: reg.userId, teamId: reg.teamId });

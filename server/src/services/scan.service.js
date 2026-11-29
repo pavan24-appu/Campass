@@ -2,7 +2,7 @@ import Registration from '../models/Registration.js';
 import Event from '../models/Event.js';
 import User from '../models/User.js';
 import Team from '../models/Team.js';
-import { verifyQr, sha256 } from '../utils/crypto.js';
+import { verifyQr } from '../utils/crypto.js';
 import { enqueue } from '../utils/queue.js';
 import { updateCheckInRow } from './sheets.service.js';
 
@@ -10,7 +10,7 @@ import { updateCheckInRow } from './sheets.service.js';
 export async function scanPass({ token, checkpoint, volunteer, eventId }) {
   let p; try { p = verifyQr(token); } catch { return { result: 'INVALID', reason: 'Bad signature – forged or corrupted pass' }; }
   const reg0 = await Registration.findById(p.r);
-  if (!reg0 || String(reg0.userId) !== p.u || String(reg0.eventId) !== p.e || sha256(token) !== reg0.qrTokenHash) return { result: 'INVALID', reason: 'Pass does not match records' };
+  if (!reg0 || String(reg0.userId) !== p.u || String(reg0.eventId) !== p.e || String(reg0.teamId || '') !== String(p.t || '')) return { result: 'INVALID', reason: 'Pass does not match records' };
   if (eventId && String(eventId) !== p.e) return { result: 'WRONG_EVENT', reason: 'This pass is for a different event' };
   if (reg0.status !== 'CONFIRMED') return { result: 'NOT_CONFIRMED', reason: `Registration is ${reg0.status}` };
   const ev = await Event.findById(p.e).lean();

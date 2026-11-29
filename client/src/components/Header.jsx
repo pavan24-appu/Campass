@@ -15,14 +15,15 @@ export default function Header({ hasUrgent }) {
       <ClickAway onAway={() => setMenu(false)}><button className="icon" aria-label="Account menu" onClick={() => setMenu(!menu)}>⋮</button>
         {menu && <div className="menu">
           <button onClick={() => go('/account/passport')}>My Student Passport</button><button onClick={() => go('/account/squads')}>Saved Squads</button>
-          <button onClick={() => go('/account/payments')}>Payment History & Receipts</button><button onClick={() => go('/account/certificates')}>Certificates Vault</button><hr />
+          <button onClick={() => go('/payments')}>Payment History & Receipts</button><button onClick={() => go('/account/certificates')}>Certificates Vault</button><hr />
           {staff && <button onClick={() => { setView(view === 'STUDENT' ? 'STAFF' : 'STUDENT'); setMenu(false); nav('/'); }}>Switch to {view === 'STUDENT' ? `${user.role.toLowerCase()} view` : 'Student view'}</button>}
           <button onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>{theme === 'dark' ? '☀ Light theme' : '🌙 Dark theme'}</button>
           <a href="mailto:helpdesk@campass.app?subject=Campass%20issue">Help Desk / Report Issue</a><hr /><button onClick={() => { signOut(); nav('/login'); }}>Sign out</button></div>}</ClickAway></>}
   </div></header>
   {drawer && <><div className="drawer-shade" onClick={close} /><aside className="drawer"><div className="row between"><Link to="/" className="logo" onClick={close}>Cam<b>pass</b></Link><button className="icon" onClick={close}>✕</button></div>
     <h4>Main feeds</h4><L to="/">Home (All Events)</L><L to="/hackathons">Hackathon Arena</L><L to="/teams-events">Team Competitions</L><L to="/solo">Solo Workshops</L>
-    <h4>Personal</h4><L to="/passes">My Passes (QR Wallet)</L><L to="/my-teams">My Teams</L><L to="/calendar">Campus Calendar</L><L to="/announcements">Announcements Feed</L>
+    <h4>Personal</h4><L to="/passes">My Passes (QR Wallet)</L>{user?.role !== 'VOLUNTEER' && <L to="/payments">My Payments</L>}<L to="/my-teams">My Teams</L><L to="/calendar">Campus Calendar</L><L to="/announcements">Announcements Feed</L>
     {['VOLUNTEER', 'ORGANIZER', 'ADMIN'].includes(role) && <><h4>Staff</h4><L to="/scanner">Launch QR Scanner</L></>}
+    {['VOLUNTEER', 'ADMIN'].includes(role) && <L to="/registrations">Event Registrations</L>}
     {['ORGANIZER', 'ADMIN'].includes(role) && <L to="/organizer">Organizer Dashboard</L>}{role === 'ADMIN' && <L to="/admin">Admin Panel (create events)</L>}</aside></>}</>;
 }

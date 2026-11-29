@@ -29,6 +29,7 @@ export async function register(req, res) {
     email, password: z.string().min(8, 'Password needs at least 8 characters').max(72), fullName, phoneNumber: phone,
     studentType: z.enum(['INTERNAL', 'EXTERNAL']).default('INTERNAL'), usn: usn.optional(),
     collegeName: z.string().trim().max(120).optional(), branch: z.string().trim().max(80).optional(), semester: z.number().int().min(1).max(8).optional(),
+    whatsappOptIn: z.boolean().optional(),
   }).strict().parse(req.body);
   const isInternal = b.studentType === 'INTERNAL';
   checkDomain(b.email, isInternal);
@@ -37,7 +38,7 @@ export async function register(req, res) {
   if (await User.exists({ email: b.email })) throw new HttpError(409, 'An account with this email already exists. Sign in instead.', { code: 'EMAIL_TAKEN' });
   if (b.usn) await ensureUsnFree(b.usn);
   const { password, studentType, ...profile } = b;
-  const user = await User.create({ ...profile, isInternal, passwordHash: await bcrypt.hash(password, 10), isProfileComplete: true, semesterConfirmedAt: new Date() });
+  const user = await User.create({ ...profile, isInternal, passwordHash: await bcrypt.hash(password, 10), isProfileComplete: true, semesterConfirmedAt: new Date(), lastLoginAt: new Date() });
   res.status(201).json(session(user));
 }
 // POST /api/auth/login { email, password }
@@ -45,6 +46,7 @@ export async function login(req, res) {
   const b = z.object({ email, password: z.string().min(1).max(72) }).parse(req.body);
   const user = await User.findOne({ email: b.email }).select('+passwordHash');
   if (!user?.passwordHash || !(await bcrypt.compare(b.password, user.passwordHash))) throw new HttpError(401, 'Wrong email or password');
+  await User.updateOne({ _id: user._id }, { lastLoginAt: new Date() });
   res.json(session(user));
 }
 // POST /api/auth/google { idToken, studentType, collegeName? } – optional, only if GOOGLE_CLIENT_ID is set
@@ -63,6 +65,7 @@ export async function googleSignIn(req, res) {
     const isInternal = studentType === 'INTERNAL'; checkDomain(address, isInternal);
     user = await User.create({ email: address, googleId: p.sub, fullName: p.name, photoUrl: p.picture, isInternal, collegeName: isInternal ? undefined : collegeName || undefined });
   }
+  await User.updateOne({ _id: user._id }, { lastLoginAt: new Date() });
   res.json(session(user));
 }
 
@@ -90,7 +93,7 @@ export async function updatePassport(req, res) {
   const b = z.object({
     phoneNumber: z.string().regex(/^[6-9]\d{9}$/).optional(), githubUrl: z.string().url().or(z.literal('')).optional(),
     linkedinUrl: z.string().url().or(z.literal('')).optional(), tshirtSize: z.enum(['XS', 'S', 'M', 'L', 'XL', 'XXL']).optional(),
-    skills: z.array(z.enum(['Frontend', 'Backend', 'UI/UX', 'Pitching', 'ML', 'Hardware'])).max(6).optional(), lookingForTeam: z.boolean().optional(),
+    skills: z.array(z.enum(['Frontend', 'Backend', 'UI/UX', 'Pitching', 'ML', 'Hardware'])).max(6).optional(), lookingForTeam: z.boolean().optional(), whatsappOptIn: z.boolean().optional(),
   }).strict().parse(req.body);
   Object.assign(req.user, b); await req.user.save(); res.json({ user: publicUser(req.user) });
 }

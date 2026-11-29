@@ -19,6 +19,8 @@ const s = new mongoose.Schema({
   isProfileComplete: { type: Boolean, default: false },
   semesterConfirmedAt: Date,
   clubId: String,
+  whatsappOptIn: { type: Boolean, default: false },      // student agreed to receive passes on WhatsApp
+  lastLoginAt: Date,
 }, { timestamps: true });
 s.index({ usn: 1 }, { unique: true, sparse: true });
 s.index({ lookingForTeam: 1, skills: 1 });

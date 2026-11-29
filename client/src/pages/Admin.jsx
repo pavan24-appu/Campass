@@ -3,6 +3,7 @@ import { api } from '../api';
 import { useApp } from '../context/AppContext';
 import { fmt, price } from '../components/Common';
 import EventForm from '../components/EventForm';
+import { saveCsv, matches } from '../utils';
 
 const STATUS = { APPROVED: ['Live', 'ok'], DRAFT: ['Draft', 'warn'], PENDING_APPROVAL: ['Waiting', 'warn'], REJECTED: ['Rejected', 'warn'] };
 
@@ -70,7 +71,28 @@ function Announce() {
     <button className="btn brand" disabled={message.trim().length < 3} onClick={send}>Post</button></div>;
 }
 
-const TABS = { Events, People, Announce };
+const ROLES = ['STUDENT', 'VOLUNTEER', 'ORGANIZER', 'ADMIN'];
+function Users() {
+  const { notify } = useApp(); const [users, setUsers] = useState(null); const [q, setQ] = useState(''); const [role, setRole] = useState('');
+  useEffect(() => { api.allUsers().then(r => setUsers(r.users)).catch(x => { setUsers([]); notify({ text: x.message }); }); }, []);
+  if (!users) return <p className="muted">Loading users…</p>;
+  const shown = users.filter(u => (!role || u.role === role) && matches(q, u.fullName, u.usn, u.email, u.phoneNumber));
+  const download = () => saveCsv('campass-users.csv', ['Name', 'USN', 'Email', 'Phone', 'College', 'Branch', 'Semester', 'Role', 'Registrations', 'Account created', 'Last sign-in'],
+    shown.map(u => [u.fullName, u.usn, u.email, u.phoneNumber, u.collegeName, u.branch, u.semester, u.role, u.registrations, fmt(u.createdAt), u.lastLoginAt ? fmt(u.lastLoginAt) : '']));
+  return <section className="stack" style={{ padding: 0 }}>
+    <div className="row wrapflex"><input className="grow" style={{ minWidth: 200 }} placeholder="Search name, USN, email or phone" value={q} onChange={e => setQ(e.target.value)} />
+      <select aria-label="Role" style={{ width: 'auto' }} value={role} onChange={e => setRole(e.target.value)}><option value="">All roles</option>{ROLES.map(r => <option key={r}>{r}</option>)}</select>
+      <button className="btn ghost sm" disabled={!shown.length} onClick={download}>Download CSV</button></div>
+    <p className="muted">{shown.length} of {users.length} account{users.length === 1 ? '' : 's'}</p>
+    {shown.map(u => <div key={u._id} className="card"><div className="row between wrapflex"><div><b>{u.fullName || '(no name)'}</b>
+      <div className="muted">{[u.usn, u.collegeName, u.branch, u.semester && `Sem ${u.semester}`].filter(Boolean).join(' · ')}</div>
+      <div>{u.phoneNumber || 'No phone'} · {u.email}</div>
+      <div className="muted" style={{ fontSize: 13 }}>Joined {fmt(u.createdAt)}{u.lastLoginAt ? ` · Last sign-in ${fmt(u.lastLoginAt)}` : ''} · {u.registrations} event registration{u.registrations === 1 ? '' : 's'}</div></div>
+      <span className="badge">{u.role}</span></div></div>)}
+  </section>;
+}
+
+const TABS = { Events, Users, People, Announce };
 export default function Admin() {
   const [tab, setTab] = useState('Events'); const Tab = TABS[tab];
   return <main className="wrap stack"><h1>Admin Panel</h1>

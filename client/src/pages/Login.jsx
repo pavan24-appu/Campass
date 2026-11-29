@@ -5,7 +5,7 @@ import { api, setToken, MOCK } from '../api';
 import { useApp } from '../context/AppContext';
 import { ProfileModal } from '../components/Modals';
 const GOOGLE_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
-const blank = { email: '', password: '', fullName: '', usn: '', phoneNumber: '', collegeName: '', branch: '', semester: '' };
+const blank = { email: '', password: '', fullName: '', usn: '', phoneNumber: '', collegeName: '', branch: '', semester: '', whatsappOptIn: false };
 export default function Login() {
   const { setUser, refresh, notify } = useApp(); const nav = useNavigate();
   const [mode, setMode] = useState('LOGIN'); const [type, setType] = useState('INTERNAL'); const [f, setF] = useState(blank); const [busy, setBusy] = useState(false); const [missing, setMissing] = useState(null);
@@ -18,7 +18,7 @@ export default function Login() {
       const body = signup ? {
         email: f.email, password: f.password, fullName: f.fullName, phoneNumber: f.phoneNumber, studentType: type,
         ...(f.usn && { usn: f.usn }), ...(type === 'EXTERNAL' && { collegeName: f.collegeName }),
-        ...(f.branch && { branch: f.branch }), ...(f.semester && { semester: Number(f.semester) }),
+        ...(f.branch && { branch: f.branch }), ...(f.semester && { semester: Number(f.semester) }), whatsappOptIn: f.whatsappOptIn,
       } : { email: f.email, password: f.password };
       const r = signup ? await api.register(body) : await api.login(body);
       setToken(r.token); after(r);
@@ -40,6 +40,7 @@ export default function Login() {
         {signup && input('phoneNumber', 'Mobile number', { required: true, inputMode: 'numeric', maxLength: 10, pattern: '[6-9][0-9]{9}' })}
         {signup && input('branch', 'Branch (optional)')}
         {signup && <div className="field"><label>Semester (optional)</label><select value={f.semester} onChange={e => setF({ ...f, semester: e.target.value })}><option value="">—</option>{[1, 2, 3, 4, 5, 6, 7, 8].map(n => <option key={n}>{n}</option>)}</select></div>}
+        {signup && <label className="row" style={{ marginBottom: 12 }}><input type="checkbox" style={{ width: 'auto' }} checked={f.whatsappOptIn} onChange={e => setF({ ...f, whatsappOptIn: e.target.checked })} /> Send my event invitations and QR passes to this number on WhatsApp</label>}
         {signup && <p className="muted" style={{ fontSize: 13 }}>Check your name and USN. They are locked after sign-up.</p>}
         <button className="btn brand" style={{ width: '100%' }} disabled={busy}>{signup ? 'Create account' : 'Sign in'}</button>
       </form>

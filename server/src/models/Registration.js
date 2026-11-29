@@ -12,6 +12,7 @@ const s = new mongoose.Schema({
   syncedToSheet: { type: Boolean, default: false }, sheetRowNumber: Number, flatRowNumber: Number,
   certificateUrl: String, certificateId: { type: String, index: true, sparse: true },
   feedback: { rating: Number, comment: String, at: Date },
+  whatsapp: { status: { type: String, enum: ['SENDING', 'SENT', 'FAILED'] }, at: Date, error: String, messageId: String },
   finalizeAt: Date,                                      // undo window for free solo registrations
 }, { timestamps: true });
 // one ACTIVE registration per student per event (cancelled records excluded)
