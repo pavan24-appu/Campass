@@ -10,7 +10,7 @@ import { sendMail } from '../services/mail.service.js';
 import { resyncEvent } from '../services/sheets.service.js';
 import { issueAllForEvent } from '../services/certificate.service.js';
 
-const eventShape = z.object({
+export const eventShape = z.object({
   upiId: z.string().regex(/^[\w.\-]{2,}@[A-Za-z][A-Za-z0-9.\-]+$/, 'Invalid UPI ID').optional(), upiName: z.string().max(50).optional(),
   title: z.string().min(3).max(120), description: z.string().max(4000).optional(), posterUrl: z.string().url().optional(), rulebookUrl: z.string().url().optional(),
   clubName: z.string().max(80).optional(), type: z.enum(['SOLO', 'TEAM', 'HACKATHON']), venue: z.string().min(2), startTime: z.coerce.date(), endTime: z.coerce.date(),
@@ -21,7 +21,7 @@ const eventShape = z.object({
   checkpoints: z.array(z.string()).default(['Main Gate']), googleSheetId: z.string().optional(), coordinator: z.object({ name: z.string(), phone: z.string().optional(), email: z.string().optional() }).optional(),
   hackathon: z.object({ prizePool: z.number().optional(), tracks: z.array(z.string()).default([]), problemStatements: z.array(z.object({ title: z.string(), body: z.string() })).default([]), rubric: z.array(z.object({ criterion: z.string(), weight: z.number() })).default([]), timeline: z.array(z.object({ label: z.string(), at: z.coerce.date() })).default([]) }).optional(),
 });
-const eventBody = eventShape.refine(e => e.endTime > e.startTime, 'End must be after start').refine(e => e.type === 'SOLO' || e.maxTeamSize >= e.minTeamSize, 'maxTeamSize < minTeamSize');
+export const eventBody = eventShape.refine(e => e.endTime > e.startTime, 'End must be after start').refine(e => e.type === 'SOLO' || e.maxTeamSize >= e.minTeamSize, 'maxTeamSize < minTeamSize');
 
 // Public (authenticated) feed – only APPROVED
 export async function listEvents(req, res) {
