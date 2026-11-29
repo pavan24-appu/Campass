@@ -3,18 +3,20 @@ import { Link } from 'react-router-dom';
 import { api } from '../api';
 import { useApp } from '../context/AppContext';
 import { ClickAway, fmt, price } from './Common';
+import { MoreIcon } from './Icons';
+import { CONTACT_EMAIL } from '../utils';
 export function CardMenu({ event }) {
   const [o, setO] = useState(false); const { notify } = useApp();
   const link = `${location.origin}/events/${event._id}`;
   const gcal = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(event.title)}&dates=${new Date(event.startTime).toISOString().replace(/[-:]|\.\d{3}/g, '')}/${new Date(event.endTime).toISOString().replace(/[-:]|\.\d{3}/g, '')}&location=${encodeURIComponent(event.venue)}`;
-  return <ClickAway onAway={() => setO(false)}><button className="icon" aria-label="More" onClick={() => setO(!o)}>⋮</button>
+  return <ClickAway onAway={() => setO(false)}><button className="icon" aria-label="More" onClick={() => setO(!o)}><MoreIcon /></button>
     {o && <div className="menu" onClick={() => setO(false)}>
       <a href={`https://wa.me/?text=${encodeURIComponent(`${event.title} – register on Campass: ${link}`)}`} target="_blank" rel="noreferrer">Copy / Share link (WhatsApp)</a>
       <button onClick={() => { navigator.clipboard?.writeText(link); notify({ text: 'Link copied' }); }}>Copy share link</button>
       <a href={gcal} target="_blank" rel="noreferrer">Add to Google Calendar</a>
       <a href={event.rulebookUrl || event.posterUrl || '#'} target="_blank" rel="noreferrer">Download rulebook / poster</a>
       <button onClick={async () => { await api.bookmark(event._id); notify({ text: 'Bookmarked' }); }}>Bookmark event</button>
-      <button onClick={() => window.open(event.coordinator?.phone ? `tel:${event.coordinator.phone}` : `mailto:${event.coordinator?.email || 'helpdesk@campass.app'}`)}>Contact coordinator</button></div>}</ClickAway>;
+      <button onClick={() => { const c = event.coordinator?.phone ? `tel:${event.coordinator.phone}` : (event.coordinator?.email || CONTACT_EMAIL) && `mailto:${event.coordinator?.email || CONTACT_EMAIL}`; c ? window.open(c) : notify({ text: 'No contact has been added for this event' }); }}>Contact coordinator</button></div>}</ClickAway>;
 }
 // state: none | registered | waitlisted. Button flips immediately after the one-tap.
 export function SoloCard({ event, myReg, onRegister, busy }) {

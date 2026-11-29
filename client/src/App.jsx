@@ -1,7 +1,9 @@
+import { useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useApp } from './context/AppContext';
 import Header from './components/Header';
 import PayModal from './components/PayModal';
+import Footer from './components/Footer';
 import { Toast } from './components/Common';
 import Home from './pages/Home'; import EventDetail from './pages/EventDetail'; import Passes from './pages/Passes'; import Scanner from './pages/Scanner';
 import Organizer from './pages/Organizer'; import Admin from './pages/Admin'; import Account from './pages/Account'; import Login from './pages/Login';
@@ -13,6 +15,8 @@ const Guard = ({ roles, children }) => { const { user, loading, effectiveRole } 
   if (roles && !roles.includes(effectiveRole)) return <Navigate to="/" replace />; return children; };
 export default function App() {
   const { toast, notify } = useApp();
+  const { pathname } = useLocation();
+  useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, [pathname]);   // new page starts at the top
   return <><Header /><Routes>
     <Route path="/login" element={<Login />} />
     <Route path="/" element={<Guard><Home /></Guard>} /><Route path="/solo" element={<Guard><Home only="solo" /></Guard>} />
@@ -26,5 +30,5 @@ export default function App() {
     <Route path="/payments" element={<Guard><Payments /></Guard>} />
     <Route path="/registrations" element={<Guard roles={['VOLUNTEER', 'ADMIN']}><Registrations /></Guard>} />
     <Route path="/admin" element={<Guard roles={['ADMIN']}><Admin /></Guard>} />
-    <Route path="*" element={<Navigate to="/" />} /></Routes><PayModal /><Toast toast={toast} clear={() => notify(null)} /></>;
+    <Route path="*" element={<Navigate to="/" />} /></Routes><Footer /><PayModal /><Toast toast={toast} clear={() => notify(null)} /></>;
 }

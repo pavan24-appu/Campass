@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { api, setToken, MOCK } from '../api';
 import { useApp } from '../context/AppContext';
 import { ProfileModal } from '../components/Modals';
+import PasswordInput from '../components/PasswordInput';
 const GOOGLE_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 const blank = { email: '', password: '', fullName: '', usn: '', phoneNumber: '', collegeName: '', branch: '', semester: '', whatsappOptIn: false };
 export default function Login() {
@@ -27,7 +28,9 @@ export default function Login() {
   };
   const onGoogle = async (cred) => { try { const r = await api.google(cred.credential, type, f.collegeName); setToken(r.token); after(r); } catch (e) { notify({ text: e.message }); } };
   const input = (key, label, props = {}) => <div className="field"><label>{label}</label><input value={f[key]} onChange={e => setF({ ...f, [key]: e.target.value })} {...props} /></div>;
-  return <main className="wrap stack" style={{ maxWidth: 440, paddingTop: 40 }}><h1>Cam<span style={{ color: 'var(--brand)' }}>pass</span></h1>
+  return <main className="wrap auth">
+    <div className="auth-intro"><img src="/icon-512.png" alt="Campass icon" /><h1>Every campus event, one pass</h1><p>Find workshops, competitions and hackathons, register in a few taps and walk in with your QR code.</p></div>
+    <div className="card auth-card">
     {MOCK ? <button className="btn brand" onClick={async () => { await refresh(); nav('/'); }}>Continue with demo account</button> : <>
       <div className="tabs">{[['LOGIN', 'Sign in'], ['SIGNUP', 'Create account']].map(([k, l]) => <button key={k} type="button" className={mode === k ? 'on' : ''} onClick={() => setMode(k)}>{l}</button>)}</div>
       <form onSubmit={submit}>
@@ -36,7 +39,8 @@ export default function Login() {
         {signup && input('usn', type === 'INTERNAL' ? 'USN' : 'USN (optional)', { required: type === 'INTERNAL', placeholder: '01JST25UAI001', onChange: e => setF({ ...f, usn: e.target.value.toUpperCase().replace(/\s/g, '') }) })}
         {signup && type === 'EXTERNAL' && input('collegeName', 'College name', { required: true })}
         {input('email', 'Email', { type: 'email', required: true, autoComplete: 'email' })}
-        {input('password', signup ? 'Password (8 or more characters)' : 'Password', { type: 'password', required: true, minLength: signup ? 8 : 1, autoComplete: signup ? 'new-password' : 'current-password' })}
+        <div className="field"><label htmlFor="password">{signup ? 'Password (8 or more characters)' : 'Password'}</label>
+          <PasswordInput key={mode} id="password" value={f.password} onChange={e => setF({ ...f, password: e.target.value })} required minLength={signup ? 8 : 1} autoComplete={signup ? 'new-password' : 'current-password'} /></div>
         {signup && input('phoneNumber', 'Mobile number', { required: true, inputMode: 'numeric', maxLength: 10, pattern: '[6-9][0-9]{9}' })}
         {signup && input('branch', 'Branch (optional)')}
         {signup && <div className="field"><label>Semester (optional)</label><select value={f.semester} onChange={e => setF({ ...f, semester: e.target.value })}><option value="">—</option>{[1, 2, 3, 4, 5, 6, 7, 8].map(n => <option key={n}>{n}</option>)}</select></div>}
@@ -46,6 +50,7 @@ export default function Login() {
       </form>
       {GOOGLE_ID && <GoogleOAuthProvider clientId={GOOGLE_ID}><GoogleLogin onSuccess={onGoogle} onError={() => notify({ text: 'Google sign-in failed' })} text="continue_with" shape="pill" size="large" /></GoogleOAuthProvider>}
     </>}
+    </div>
     {missing && <ProfileModal fields={missing} onClose={() => {}} onSubmit={async (v) => { try { const r = await api.onboard(v); setUser(r.user); if (!r.onboarding?.missing?.length) { setMissing(null); done(); } else setMissing(r.onboarding.missing); } catch (e) { notify({ text: e.message }); } }} />}
   </main>;
 }

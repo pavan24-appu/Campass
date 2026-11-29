@@ -6,3 +6,5 @@ export function saveCsv(filename, header, rows) {
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 export const matches = (q, ...values) => !q.trim() || values.join(' ').toLowerCase().includes(q.trim().toLowerCase());
+// Optional: set VITE_CONTACT_EMAIL in Vercel to show a help desk link
+export const CONTACT_EMAIL = import.meta.env.VITE_CONTACT_EMAIL || '';

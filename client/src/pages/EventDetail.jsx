@@ -16,7 +16,7 @@ export default function EventDetail() {
   const submit = async () => { try { await api.submitProject(mine.teamId._id, links); notify({ text: 'Submission saved' }); } catch (x) { notify({ text: x.message }); } };
   return <main className="wrap stack">
     <section className={e.type === 'HACKATHON' ? 'arena' : 'hero'}><span className="badge">{e.type}</span><h1 style={{ margin: '8px 0' }}>{e.title}</h1><div className="muted" style={{ color: 'inherit', opacity: .8 }}>{e.clubName} · {fmt(e.startTime)} · {e.venue}</div>
-      {h && <><div style={{ font: '700 34px "Space Grotesk"', margin: '12px 0' }}>₹{h.prizePool?.toLocaleString('en-IN')} <span style={{ fontSize: 14, opacity: .7 }}>prize pool</span></div><div className="chips">{h.tracks.map(t => <span className="badge" key={t}>{t}</span>)}</div></>}
+      {h && <><div style={{ font: '700 34px var(--display)', margin: '12px 0' }}>₹{h.prizePool?.toLocaleString('en-IN')} <span style={{ fontSize: 14, opacity: .7 }}>prize pool</span></div><div className="chips">{h.tracks.map(t => <span className="badge" key={t}>{t}</span>)}</div></>}
       <Countdown to={e.startTime} /><div className="row wrapflex"><b>{price(e.fee)}</b><span>·</span><span>{e.availableSeats} {e.type === 'SOLO' ? 'seats' : 'team slots'} left</span>
         {mine ? <span className="badge ok">Registered ✓</span> : e.type === 'SOLO' ? <button className="btn" disabled={reg.busy} onClick={() => reg.register(e)}>{e.availableSeats ? 'Register' : 'Join waitlist'}</button> : <button className="btn" onClick={() => setTb(true)}>Register team</button>}</div></section>
     <div><Accordion title="About" defaultOpen><p>{e.description || 'Details coming soon.'}</p></Accordion>
