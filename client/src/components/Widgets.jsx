@@ -18,7 +18,7 @@ export function Hero({ flagship, filters, setFilters, q, setQ }) {
   const Toggle = ({ k, label }) => <button className={`chip ${filters[k] ? 'on' : ''}`} onClick={() => setFilters({ ...filters, [k]: !filters[k] })}>{label}</button>;
   return <section><div className="hero"><span className="badge">Flagship fest</span><h1 style={{ margin: '8px 0' }}>{flagship?.title || 'Campus Fest 2026'}</h1>{flagship && <Countdown to={flagship.startTime} />}
     <input placeholder="Search events, clubs, venues…" value={q} onChange={e => setQ(e.target.value)} className="search" aria-label="Search events" /></div>
-    <div className="chips" style={{ marginTop: 14 }}><Toggle k="free" label="Free only" /><Toggle k="open" label="Open seats only" />
+    <div className="chips scroller" style={{ marginTop: 14 }}><Toggle k="free" label="Free only" /><Toggle k="open" label="Open seats only" />
       <span style={{ flex: 1 }} />{['ALL', 'SOLO', 'TEAM', 'HACKATHON'].map(t => <button key={t} className={`chip ${filters.type === t ? 'on' : ''}`} onClick={() => setFilters({ ...filters, type: t })}>{t === 'ALL' ? 'All' : t[0] + t.slice(1).toLowerCase()}</button>)}</div></section>;
 }
 const PHASES = [['REGISTRATION_OPEN', 'Registration Open'], ['SHORTLISTING', 'Shortlisting'], ['LIVE', 'Live']];

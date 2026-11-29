@@ -4,6 +4,7 @@ import { useApp } from './context/AppContext';
 import Header from './components/Header';
 import PayModal from './components/PayModal';
 import Footer from './components/Footer';
+import TabBar from './components/TabBar';
 import { Toast } from './components/Common';
 import Home from './pages/Home'; import EventDetail from './pages/EventDetail'; import Passes from './pages/Passes'; import Scanner from './pages/Scanner';
 import Organizer from './pages/Organizer'; import Admin from './pages/Admin'; import Account from './pages/Account'; import Login from './pages/Login';
@@ -30,5 +31,5 @@ export default function App() {
     <Route path="/payments" element={<Guard><Payments /></Guard>} />
     <Route path="/registrations" element={<Guard roles={['VOLUNTEER', 'ADMIN']}><Registrations /></Guard>} />
     <Route path="/admin" element={<Guard roles={['ADMIN']}><Admin /></Guard>} />
-    <Route path="*" element={<Navigate to="/" />} /></Routes><Footer /><PayModal /><Toast toast={toast} clear={() => notify(null)} /></>;
+    <Route path="*" element={<Navigate to="/" />} /></Routes><Footer /><TabBar /><PayModal /><Toast toast={toast} clear={() => notify(null)} /></>;
 }

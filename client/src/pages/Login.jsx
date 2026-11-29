@@ -29,7 +29,7 @@ export default function Login() {
   const onGoogle = async (cred) => { try { const r = await api.google(cred.credential, type, f.collegeName); setToken(r.token); after(r); } catch (e) { notify({ text: e.message }); } };
   const input = (key, label, props = {}) => <div className="field"><label>{label}</label><input value={f[key]} onChange={e => setF({ ...f, [key]: e.target.value })} {...props} /></div>;
   return <main className="wrap auth">
-    <div className="auth-intro"><img src="/icon-512.png" alt="Campass icon" /><h1>Every campus event, one pass</h1><p>Find workshops, competitions and hackathons, register in a few taps and walk in with your QR code.</p></div>
+    <div className="auth-intro"><img src="/logo.png" alt="Campass icon" /><h1>Every campus event, one pass</h1><p>Find workshops, competitions and hackathons, register in a few taps and walk in with your QR code.</p></div>
     <div className="card auth-card">
     {MOCK ? <button className="btn brand" onClick={async () => { await refresh(); nav('/'); }}>Continue with demo account</button> : <>
       <div className="tabs">{[['LOGIN', 'Sign in'], ['SIGNUP', 'Create account']].map(([k, l]) => <button key={k} type="button" className={mode === k ? 'on' : ''} onClick={() => setMode(k)}>{l}</button>)}</div>
@@ -51,6 +51,6 @@ export default function Login() {
       {GOOGLE_ID && <GoogleOAuthProvider clientId={GOOGLE_ID}><GoogleLogin onSuccess={onGoogle} onError={() => notify({ text: 'Google sign-in failed' })} text="continue_with" shape="pill" size="large" /></GoogleOAuthProvider>}
     </>}
     </div>
-    {missing && <ProfileModal fields={missing} onClose={() => {}} onSubmit={async (v) => { try { const r = await api.onboard(v); setUser(r.user); if (!r.onboarding?.missing?.length) { setMissing(null); done(); } else setMissing(r.onboarding.missing); } catch (e) { notify({ text: e.message }); } }} />}
+    {missing && <ProfileModal fields={missing} locked onClose={() => {}} onSubmit={async (v) => { try { const r = await api.onboard(v); setUser(r.user); if (!r.onboarding?.missing?.length) { setMissing(null); done(); } else setMissing(r.onboarding.missing); } catch (e) { notify({ text: e.message }); } }} />}
   </main>;
 }

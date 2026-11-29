@@ -6,3 +6,9 @@ export const MoreIcon = () => <Svg><path d="M12 5.500v.010M12 12v.010M12 18.500v
 export const CloseIcon = () => <Svg size={20}><path d="m6 6 12 12M18 6 6 18" /></Svg>;
 export const EyeIcon = () => <Svg size={21}><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z" /><circle cx="12" cy="12" r="3" /></Svg>;
 export const EyeOffIcon = () => <Svg size={21}><path d="M4 4l16 16M9.900 5.800c.700-.200 1.400-.300 2.100-.300 6 0 9.500 6.500 9.500 6.500a17 17 0 0 1-3 3.700M6.300 7.400A16.500 16.500 0 0 0 2.500 12S6 18.500 12 18.500c1.400 0 2.700-.400 3.800-.900M9.900 9.900a3 3 0 0 0 4.200 4.200" /></Svg>;
+export const HomeIcon = () => <Svg><path d="M4 11 12 4l8 7v8a1.500 1.500 0 0 1-1.500 1.500H15v-6H9v6H5.500A1.500 1.500 0 0 1 4 19Z" /></Svg>;
+export const CalendarIcon = () => <Svg><rect x="4" y="5.500" width="16" height="15" rx="3" /><path d="M4 10.500h16M8.500 3.500v4M15.500 3.500v4" /></Svg>;
+export const TicketIcon = () => <Svg><path d="M3.500 8a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4Z" /><path d="M14.500 6.500v2M14.500 11v2M14.500 15.500v2" /></Svg>;
+export const TeamIcon = () => <Svg><circle cx="9" cy="8.500" r="3.200" /><path d="M3.500 19.500c.500-3.500 2.700-5.200 5.500-5.200s5 1.700 5.500 5.200M15.500 5.600a3.200 3.200 0 0 1 0 5.800M17.500 14.800c1.700.700 2.700 2.300 3 4.700" /></Svg>;
+export const UserIcon = () => <Svg><circle cx="12" cy="8" r="3.800" /><path d="M4.800 20c.700-3.900 3.600-5.800 7.200-5.800s6.500 1.900 7.200 5.800" /></Svg>;
+export const ManageIcon = () => <Svg><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></Svg>;

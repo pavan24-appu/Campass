@@ -9,7 +9,7 @@ export default function Account() {
   const get = (path, name) => api.download(path, name).catch(e => notify({ text: e.message }));
   const Lock = ({ l, v }) => <div className="field"><label>{l} 🔒</label><input value={v || ''} disabled /></div>;
   if (tab === 'payments') return <Navigate to="/payments" replace />;
-  return <main className="wrap stack" style={{ maxWidth: 640 }}><div className="chips">{['passport', 'squads', 'payments', 'certificates'].map(t => <NavLink key={t} to={`/account/${t}`} className={`chip ${tab === t ? 'on' : ''}`} style={{ textDecoration: 'none' }}>{t[0].toUpperCase() + t.slice(1)}</NavLink>)}</div>
+  return <main className="wrap stack" style={{ maxWidth: 640 }}><div className="chips scroller">{['passport', 'squads', 'payments', 'certificates'].map(t => <NavLink key={t} to={`/account/${t}`} className={`chip ${tab === t ? 'on' : ''}`} style={{ textDecoration: 'none' }}>{t[0].toUpperCase() + t.slice(1)}</NavLink>)}</div>
     {tab === 'passport' && <div className="card"><h2>Student Passport</h2><p className="muted">Name and USN are locked after sign-up.</p><Lock l="Name" v={user.fullName} /><Lock l="USN" v={user.usn} /><Lock l="Branch" v={user.branch} /><Lock l="Semester" v={user.semester} />
       {[['phoneNumber', 'Phone'], ['githubUrl', 'GitHub URL'], ['linkedinUrl', 'LinkedIn URL']].map(([k, l]) => <div className="field" key={k}><label>{l}</label><input value={f[k]} onChange={e => setF({ ...f, [k]: e.target.value })} /></div>)}
       <div className="field"><label>T-shirt size</label><select value={f.tshirtSize} onChange={e => setF({ ...f, tshirtSize: e.target.value })}><option value="">—</option>{['XS', 'S', 'M', 'L', 'XL', 'XXL'].map(s => <option key={s}>{s}</option>)}</select></div>

@@ -6,7 +6,7 @@ export default function Footer() {
   const { user } = useApp();
   return <footer className="footer wrap"><div className="footer-glass">
     <div className="footer-cols">
-      <section><Link to="/" className="logo" style={{ marginBottom: 12 }}><img src="/icon-192.png" alt="" />Campass</Link>
+      <section><Link to="/" className="logo" style={{ marginBottom: 12 }}><img src="/logo.png" alt="" />Campass</Link>
         <p>One place for campus workshops, team competitions and hackathons. Register, pay and walk in with your QR pass.</p></section>
       <section><h2>How it works</h2><ol>
         <li>Create an account with your name, USN, email and mobile number.</li>
