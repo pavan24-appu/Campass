@@ -6,8 +6,8 @@ import { env } from '../config/env.js';
 import { HttpError } from '../utils/async.js';
 import { signSession } from '../middleware/auth.js';
 const google = new OAuth2Client(env.googleClientId);
-const publicUser = (u) => { const o = u.toObject(); delete o.googleId; delete o.passwordHash; return o; };
-const session = (user) => ({ token: signSession(user), user: publicUser(user), onboarding: onboardingState(user) });
+const publicUser = (u) => { const o = u.toObject(); delete o.googleId; delete o.passwordHash; delete o.reset; return o; };
+export const session = (user) => ({ token: signSession(user), user: publicUser(user), onboarding: onboardingState(user) });
 
 const email = z.string().trim().toLowerCase().email().max(120);
 const usn = z.string().trim().toUpperCase().regex(/^[0-9A-Z]{6,20}$/, 'USN: 6–20 letters and numbers, no spaces');

@@ -21,6 +21,8 @@ const s = new mongoose.Schema({
   clubId: String,
   whatsappOptIn: { type: Boolean, default: false },      // student agreed to receive passes on WhatsApp
   lastLoginAt: Date,
+  passwordChangedAt: Date,                               // sign-ins older than this stop working
+  reset: { type: { codeHash: String, expires: Date, attempts: Number, sentAt: Date, windowStart: Date, sent: Number }, select: false },
 }, { timestamps: true });
 s.index({ usn: 1 }, { unique: true, sparse: true });
 s.index({ lookingForTeam: 1, skills: 1 });

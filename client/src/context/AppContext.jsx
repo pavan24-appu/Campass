@@ -9,7 +9,7 @@ export function AppProvider({ children }) {
   const [toast, setToast] = useState(null);
   const [paying, setPaying] = useState(null);             // { registrationId, couponCode, onDone }
   useEffect(() => { document.documentElement.dataset.theme = theme; localStorage.setItem('campass_theme', theme);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#071127' : '#eaf1fb');   // phone status bar
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#000000' : '#f5f5f7');   // phone status bar
   }, [theme]);
   const setTheme = (t) => {   // cross-fade between light and dark where the browser can
     if (!document.startViewTransition) return applyTheme(t);
@@ -18,7 +18,7 @@ export function AppProvider({ children }) {
   useEffect(() => { localStorage.setItem('campass_view', view); }, [view]);
   const refresh = useCallback(async () => { try { const r = await api.me(); setUser(r.user); } catch { setUser(null); } setLoading(false); }, []);
   useEffect(() => { refresh(); }, [refresh]);
-  const signOut = () => { setToken(null); setUser(null); setPaying(null); localStorage.removeItem('campass_passes_v1'); };
+  const signOut = () => { setToken(null); setUser(null); setPaying(null); localStorage.removeItem('campass_passes_v2'); };
   const notify = (t) => setToast(t);
   const staff = user && ['ORGANIZER', 'VOLUNTEER', 'ADMIN'].includes(user.role);
   const effectiveRole = view === 'STUDENT' ? 'STUDENT' : user?.role;

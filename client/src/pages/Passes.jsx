@@ -4,7 +4,8 @@ import { api } from '../api';
 import { fmt } from '../components/Common';
 import { useCheckout } from '../hooks/useCheckout';
 import { useApp } from '../context/AppContext';
-const CACHE = 'campass_passes_v1';
+const CACHE = 'campass_passes_v2';            // v1 could hold QR codes that the gate rejects
+try { localStorage.removeItem('campass_passes_v1'); } catch { /* storage can be switched off */ }
 function WhatsAppPrompt() {
   const { user, setUser, notify } = useApp();
   if (!user || user.whatsappOptIn || !user.phoneNumber) return null;

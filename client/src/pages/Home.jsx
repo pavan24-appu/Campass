@@ -16,7 +16,7 @@ export default function Home({ only }) {
   const mine = useMemo(() => Object.fromEntries(regs.map(r => [r.eventId._id || r.eventId, r])), [regs]);
   const vis = useMemo(() => events.filter(e => (!filters.free || e.fee === 0) && (!filters.open || e.availableSeats > 0) && (filters.type === 'ALL' || e.type === filters.type) && (!q || (e.title + e.clubName + e.venue).toLowerCase().includes(q.toLowerCase()))), [events, filters, q]);
   const solo = vis.filter(e => e.type === 'SOLO'), team = vis.filter(e => e.type === 'TEAM'), hack = vis.filter(e => e.type === 'HACKATHON');
-  const flagship = [...events].sort((a, b) => (b.hackathon?.prizePool || 0) - (a.hackathon?.prizePool || 0))[0];
+  const flagship = events.filter(e => new Date(e.endTime) > new Date()).sort((a, b) => (b.hackathon?.prizePool || 0) - (a.hackathon?.prizePool || 0))[0];
   const show = (k) => !only || only === k;
   return <main className="wrap stack">
     {user && !only && <><UtilityStrip regs={regs} announcements={ann} /><SemesterBanner /></>}

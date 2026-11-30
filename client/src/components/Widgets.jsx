@@ -12,19 +12,26 @@ export function UtilityStrip({ regs, announcements }) {
   const urgent = announcements.filter(a => a.urgent);
   return <div style={{ display: 'grid', gap: 10 }}>
     {next && <div className="strip row between wrapflex"><div><b>Next pass:</b> {next.eventId.title}<div className="muted" style={{ fontSize: 13 }}>{fmt(next.eventId.startTime)} · {next.eventId.venue}</div></div><Link className="btn brand sm" to={`/passes?open=${next._id}`} style={{ textDecoration: 'none' }}>Open QR Pass</Link></div>}
-    {urgent.length > 0 && <div className="strip urgent"><button className="row between" style={{ width: '100%', background: 'none', border: 0, color: 'inherit', padding: 0 }} onClick={() => setOpen(!open)}><b>🚨 {urgent.length} urgent update{urgent.length > 1 ? 's' : ''}</b><span>{open ? '−' : '+'}</span></button>{open && urgent.map(a => <p key={a._id} style={{ margin: '6px 0 0' }}>{a.message}</p>)}</div>}</div>;
+    {urgent.length > 0 && <div className="strip urgent"><button className="row between" style={{ width: '100%', background: 'none', border: 0, color: 'inherit', padding: 0 }} onClick={() => setOpen(!open)}><b>{urgent.length} urgent update{urgent.length > 1 ? 's' : ''}</b><span>{open ? '−' : '+'}</span></button>{open && urgent.map(a => <p key={a._id} style={{ margin: '6px 0 0' }}>{a.message}</p>)}</div>}</div>;
 }
 export function Hero({ flagship, filters, setFilters, q, setQ }) {
   const Toggle = ({ k, label }) => <button className={`chip ${filters[k] ? 'on' : ''}`} onClick={() => setFilters({ ...filters, [k]: !filters[k] })}>{label}</button>;
-  return <section><div className="hero"><span className="badge">Flagship fest</span><h1 style={{ margin: '8px 0' }}>{flagship?.title || 'Campus Fest 2026'}</h1>{flagship && <Countdown to={flagship.startTime} />}
-    <input placeholder="Search events, clubs, venues…" value={q} onChange={e => setQ(e.target.value)} className="search" aria-label="Search events" /></div>
+  return <section>
+    {flagship && <div className="hero"><span className="hero-note">Featured event</span><h1><Link to={`/events/${flagship._id}`}>{flagship.title}</Link></h1><EventClock event={flagship} /></div>}
+    <input type="search" placeholder="Search events, clubs, venues" value={q} onChange={e => setQ(e.target.value)} className="search" aria-label="Search events" />
     <div className="chips scroller" style={{ marginTop: 14 }}><Toggle k="free" label="Free only" /><Toggle k="open" label="Open seats only" />
       <span style={{ flex: 1 }} />{['ALL', 'SOLO', 'TEAM', 'HACKATHON'].map(t => <button key={t} className={`chip ${filters.type === t ? 'on' : ''}`} onClick={() => setFilters({ ...filters, type: t })}>{t === 'ALL' ? 'All' : t[0] + t.slice(1).toLowerCase()}</button>)}</div></section>;
+}
+// Countdown before the start; a plain "live" line once the event has begun
+function EventClock({ event }) {
+  const { ms } = useCountdown(event.startTime);
+  if (ms) return <Countdown to={event.startTime} />;
+  return <p className="live">{new Date(event.endTime) > new Date() ? <><i />Live now at {event.venue}, until {fmt(event.endTime)}</> : <>Ended {fmt(event.endTime)}</>}</p>;
 }
 const PHASES = [['REGISTRATION_OPEN', 'Registration Open'], ['SHORTLISTING', 'Shortlisting'], ['LIVE', 'Live']];
 export function HackathonArena({ events }) {
   if (!events.length) return null;
-  return <section className="arena"><div className="row between"><div><span className="badge">⚡ Hackathon Arena</span><h2 style={{ marginTop: 8 }}>Build something in 24 hours</h2></div><Link to="/hackathons" className="btn ghost sm" style={{ textDecoration: 'none' }}>See all</Link></div>
+  return <section className="arena"><div className="row between"><div><h2>Hackathons</h2></div><Link to="/hackathons" className="btn ghost sm" style={{ textDecoration: 'none' }}>See all</Link></div>
     <div className="hscroll" style={{ marginTop: 16 }}>{events.map(e => <div className="card" key={e._id}><div className="row between"><span className="badge brand">{PHASES.find(p => p[0] === e.hackathon?.phase)?.[1]}</span><CardMenu event={e} /></div>
       <h3 style={{ margin: '10px 0' }}><Link to={`/events/${e._id}`} style={{ textDecoration: 'none' }}>{e.title}</Link></h3>
       <div style={{ fontSize: 28, fontWeight: 700 }}>₹{(e.hackathon?.prizePool || 0).toLocaleString('en-IN')}<span className="muted" style={{ fontSize: 13 }}> prize pool</span></div>
@@ -57,7 +64,7 @@ export function TeamBuilder({ event, onClose, initialTab = 0, initialCode = '' }
   useEffect(() => { if (code.length === 6) api.invite(code).then(setCard).catch(() => setCard(null)); else setCard(null); }, [code]);
   const create = async () => { try { const r = await api.createTeam({ eventId: event._id, teamName: name, paymentMode: mode }); setTeam(r.team); setJoinUrl(r.joinUrl); } catch (e) { notify({ text: e.message }); } };
   const join = async () => { try { await api.joinTeam(code); notify({ text: 'Joined! Your passport was attached.' }); onClose(); } catch (e) { notify({ text: e.message }); } };
-  const checkout = async () => { try { const r = await api.teamCheckout(team._id); if (r.confirmed) { notify({ text: 'Team confirmed 🎉' }); onClose(); } else { onClose(); pay.start(r.registrationId); } } catch (e) { notify({ text: e.message }); } };
+  const checkout = async () => { try { const r = await api.teamCheckout(team._id); if (r.confirmed) { notify({ text: 'Team confirmed' }); onClose(); } else { onClose(); pay.start(r.registrationId); } } catch (e) { notify({ text: e.message }); } };
   const size = team?.members?.length || 1; const wa = `https://wa.me/?text=${encodeURIComponent(`Join my team "${name}" for ${event.title}: ${joinUrl}`)}`;
   return <Modal title={`${event.title} – Team Builder`} onClose={onClose}>
     <div className="tabs">{['Create Team', 'Join Team', 'Find a Teammate'].map((t, i) => <button key={t} className={tab === i ? 'on' : ''} onClick={() => setTab(i)}>{t}</button>)}</div>
@@ -67,7 +74,7 @@ export function TeamBuilder({ event, onClose, initialTab = 0, initialCode = '' }
       {event.paymentModes?.length > 1 && <div className="chips" style={{ marginBottom: 12 }}>{event.paymentModes.map(m => <button key={m} className={`chip ${mode === m ? 'on' : ''}`} onClick={() => setMode(m)}>{m === 'LEADER_PAY' ? 'Leader pays all' : 'Split payment'}</button>)}</div>}
       {user.savedSquads?.length > 0 && <Accordion title="Load from Saved Squads">{user.savedSquads.map(s => <div key={s._id} className="row between" style={{ padding: '6px 0' }}><span>{s.name} · {s.members.length}</span><button className="btn ghost sm" onClick={() => notify({ text: `Invites queued for ${s.members.map(m => m.name).join(', ')}` })}>Invite all</button></div>)}</Accordion>}
       <button className="btn brand" style={{ width: '100%', marginTop: 12 }} disabled={name.length < 2} onClick={create}>Create team</button></>
-      : <><div className="card" style={{ textAlign: 'center' }}><div className="muted">Invite code</div><div style={{ font: '700 38px var(--display)', letterSpacing: 6 }}>{team.inviteCode}</div><div className="muted">{size}/{event.maxTeamSize} members · min {event.minTeamSize}</div></div>
+      : <><div className="card" style={{ textAlign: 'center' }}><div className="muted">Invite code</div><div style={{ font: '700 36px var(--font)', letterSpacing: 6 }}>{team.inviteCode}</div><div className="muted">{size}/{event.maxTeamSize} members · min {event.minTeamSize}</div></div>
         <div className="row" style={{ marginTop: 12 }}><a className="btn ok grow" style={{ textAlign: 'center', textDecoration: 'none' }} href={wa} target="_blank" rel="noreferrer">Share on WhatsApp</a><button className="btn ghost" onClick={() => { navigator.clipboard?.writeText(joinUrl); notify({ text: 'Link copied' }); }}>Copy</button></div>
         {team.lockStatus === 'LOCKED' ? <p><b>Team confirmed ✓</b></p> : team.lockStatus === 'CHECKOUT' ? <p className="muted">Payment in progress. Open My Passes to pay or check the status.</p>
           : team.leaderId && team.leaderId !== user._id ? <p className="muted">Waiting for your team leader to lock in.</p>

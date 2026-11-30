@@ -9,6 +9,7 @@ export const requireAuth = wrap(async (req, _res, next) => {
   let p; try { p = jwt.verify(h.slice(7), env.jwtSecret); } catch { throw new HttpError(401, 'Session expired'); }
   const user = await User.findById(p.sub);                    // role read from DB, not token, so demotions apply instantly
   if (!user) throw new HttpError(401, 'Account not found');
+  if (user.passwordChangedAt && p.iat * 1000 < user.passwordChangedAt.getTime()) throw new HttpError(401, 'Your password was changed. Sign in again.');
   req.user = user; next();
 });
 // RBAC: requireRole('ADMIN','ORGANIZER'); ADMIN always passes except where explicitly excluded

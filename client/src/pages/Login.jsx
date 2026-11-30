@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { GoogleLogin, GoogleOAuthProvider } from '@react-oauth/google';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { api, setToken, MOCK } from '../api';
 import { useApp } from '../context/AppContext';
 import { ProfileModal } from '../components/Modals';
@@ -40,7 +40,8 @@ export default function Login() {
         {signup && type === 'EXTERNAL' && input('collegeName', 'College name', { required: true })}
         {input('email', 'Email', { type: 'email', required: true, autoComplete: 'email' })}
         <div className="field"><label htmlFor="password">{signup ? 'Password (8 or more characters)' : 'Password'}</label>
-          <PasswordInput key={mode} id="password" value={f.password} onChange={e => setF({ ...f, password: e.target.value })} required minLength={signup ? 8 : 1} autoComplete={signup ? 'new-password' : 'current-password'} /></div>
+          <PasswordInput key={mode} id="password" value={f.password} onChange={e => setF({ ...f, password: e.target.value })} required minLength={signup ? 8 : 1} autoComplete={signup ? 'new-password' : 'current-password'} />
+          {!signup && <Link to="/reset-password" className="forgot" onClick={() => sessionStorage.setItem('campass_reset_email', f.email)}>Forgot password?</Link>}</div>
         {signup && input('phoneNumber', 'Mobile number', { required: true, inputMode: 'numeric', maxLength: 10, pattern: '[6-9][0-9]{9}' })}
         {signup && input('branch', 'Branch (optional)')}
         {signup && <div className="field"><label>Semester (optional)</label><select value={f.semester} onChange={e => setF({ ...f, semester: e.target.value })}><option value="">—</option>{[1, 2, 3, 4, 5, 6, 7, 8].map(n => <option key={n}>{n}</option>)}</select></div>}

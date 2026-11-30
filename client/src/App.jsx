@@ -8,6 +8,7 @@ import TabBar from './components/TabBar';
 import { Toast } from './components/Common';
 import Home from './pages/Home'; import EventDetail from './pages/EventDetail'; import Passes from './pages/Passes'; import Scanner from './pages/Scanner';
 import Organizer from './pages/Organizer'; import Admin from './pages/Admin'; import Account from './pages/Account'; import Login from './pages/Login';
+import ResetPassword from './pages/ResetPassword';
 import Invitations from './pages/Invitations'; import Registrations from './pages/Registrations'; import Payments from './pages/Payments';
 import { Announcements, Calendar, MyTeams, JoinInvite } from './pages/Misc';
 // Client guards are UX only – the server enforces every role check.
@@ -19,7 +20,7 @@ export default function App() {
   const { pathname } = useLocation();
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, [pathname]);   // new page starts at the top
   return <><Header /><Routes>
-    <Route path="/login" element={<Login />} />
+    <Route path="/login" element={<Login />} /><Route path="/reset-password" element={<ResetPassword />} />
     <Route path="/" element={<Guard><Home /></Guard>} /><Route path="/solo" element={<Guard><Home only="solo" /></Guard>} />
     <Route path="/hackathons" element={<Guard><Home only="hack" /></Guard>} /><Route path="/teams-events" element={<Guard><Home only="team" /></Guard>} />
     <Route path="/events/:id" element={<Guard><EventDetail /></Guard>} /><Route path="/join/:code" element={<JoinInvite />} />

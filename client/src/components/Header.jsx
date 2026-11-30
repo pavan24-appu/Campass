@@ -21,7 +21,7 @@ export default function Header({ hasUrgent }) {
           <button onClick={() => go('/account/passport')}>My Student Passport</button><button onClick={() => go('/account/squads')}>Saved Squads</button>
           <button onClick={() => go('/payments')}>Payment History & Receipts</button><button onClick={() => go('/account/certificates')}>Certificates Vault</button><hr />
           {staff && <button onClick={() => { setView(view === 'STUDENT' ? 'STAFF' : 'STUDENT'); setMenu(false); nav('/'); }}>Switch to {view === 'STUDENT' ? `${user.role.toLowerCase()} view` : 'Student view'}</button>}
-          <button onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>{theme === 'dark' ? '☀ Light theme' : '🌙 Dark theme'}</button>
+          <button onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>{theme === 'dark' ? 'Light theme' : 'Dark theme'}</button>
           {CONTACT_EMAIL && <a href={`mailto:${CONTACT_EMAIL}?subject=Campass%20issue`}>Help Desk / Report Issue</a>}<hr /><button onClick={() => { signOut(); nav('/login'); }}>Sign out</button></div>}</ClickAway></>}
   </div></header>
   {drawer && <><div className={`drawer-shade ${leaving ? 'leaving' : ''}`} onClick={close} /><aside className={`drawer ${leaving ? 'leaving' : ''}`} onTouchStart={(e) => { swipe.current = e.touches[0].clientX; }} onTouchEnd={(e) => { if (swipe.current - e.changedTouches[0].clientX > 60) close(); }}><div className="row between"><Link to="/" className="logo" onClick={close}><img src="/logo.png" alt="" />Campass</Link><button className="icon" aria-label="Close menu" onClick={close}><CloseIcon /></button></div>

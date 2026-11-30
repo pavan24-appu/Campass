@@ -25,9 +25,12 @@ export function priceFor(event, { couponCode } = {}) {
 
 const checkoutView = (pay, event, reg) => {
   const payeeName = event.upiName || env.upi.name;
+  // UPI apps block pay links to personal UPI IDs, so offer the button only for the configured merchant ID
+  const merchantCode = env.upi.merchantCode && pay.upiId === env.upi.vpa ? env.upi.merchantCode : undefined;
   return {
+    intent: !!merchantCode,
     paymentId: pay._id, status: pay.status, amount: pay.amount, upiId: pay.upiId, payeeName, name: event.title, ref: pay.ref,
-    upiUri: upiUri({ vpa: pay.upiId, name: payeeName, paise: pay.amount, note: `${pay.ref} ${event.title}` }),
+    upiUri: upiUri({ vpa: pay.upiId, name: payeeName, paise: pay.amount, note: `${pay.ref} ${event.title}`, merchantCode, ref: pay.ref }),
     lockExpiresAt: reg.lockExpiresAt, rejectReason: pay.rejectReason,
   };
 };

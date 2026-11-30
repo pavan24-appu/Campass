@@ -5,6 +5,7 @@ import Team from '../models/Team.js';
 import { env } from '../config/env.js';
 import { HttpError } from '../utils/async.js';
 import { createOrderFor, submitUtr, approvePayment, rejectPayment } from '../services/payment.service.js';
+import { looksFake } from '../utils/utr.js';
 import { receiptPdf } from '../services/receipt.service.js';
 
 const id = z.string().regex(/^[a-f0-9]{24}$/i);
@@ -15,7 +16,7 @@ export async function createOrder(req, res) {
 }
 // POST /api/payments/:id/utr { utr }
 export async function utr(req, res) {
-  const b = z.object({ utr: z.string().trim().regex(/^\d{12}$/, 'UTR must be 12 digits') }).strict().parse(req.body);
+  const b = z.object({ utr: z.string().trim().regex(/^\d{12}$/, 'UTR must be 12 digits').refine(v => !looksFake(v), 'That does not look like a real UTR. Copy the 12-digit number from the payment in your UPI app.') }).strict().parse(req.body);
   res.json(await submitUtr({ user: req.user, paymentId: id.parse(req.params.id), utr: b.utr }));
 }
 // GET /api/organizer/payments – payments waiting for verification (organizer: own events, admin: all)

@@ -7,7 +7,8 @@ export const env = {
   qrSecret: process.env.QR_SECRET,
   googleClientId: process.env.GOOGLE_CLIENT_ID,
   collegeDomains: (process.env.COLLEGE_EMAIL_DOMAINS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean),
-  upi: { vpa: (process.env.UPI_ID || '').trim(), name: process.env.UPI_PAYEE_NAME || 'Campass' },
+  upi: { vpa: (process.env.UPI_ID || '').trim(), name: process.env.UPI_PAYEE_NAME || 'Campass',
+    merchantCode: (process.env.UPI_MERCHANT_CODE || '').trim() },   // only for a business (merchant) UPI ID
   sa: { email: process.env.GOOGLE_SA_CLIENT_EMAIL, key: (process.env.GOOGLE_SA_PRIVATE_KEY || '').replace(/\\n/g, '\n') },
   baseUrl: process.env.PUBLIC_BASE_URL,
   whatsapp: {                                            // optional: automatic passes through Meta's WhatsApp Cloud API
