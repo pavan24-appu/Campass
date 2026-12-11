@@ -50,6 +50,19 @@ export async function participants(req, res) {
   res.json({ event: { _id: event._id, title: event.title, venue: event.venue, startTime: event.startTime }, participants: rows, ...(admin && { autoWhatsApp: whatsappReady() }) });
 }
 
+// GET /api/organizer/events/:id/participants – organizers see their own events, admins any
+export async function organizerParticipants(req, res) {
+  if (!isId(req.params.id)) throw new HttpError(404, 'Event not found');
+  const event = await Event.findById(req.params.id).lean();
+  if (!event) throw new HttpError(404, 'Event not found');
+  if (req.user.role !== 'ADMIN' && String(event.organizerId) !== String(req.user._id)) throw new HttpError(403, 'Not your event');
+  const regs = await Registration.find({ eventId: event._id, status: { $in: ACTIVE } }).sort({ createdAt: 1 })
+    .populate('userId', 'fullName usn phoneNumber collegeName branch semester').populate('teamId', 'teamName').lean();
+  res.json({ event: { _id: event._id, title: event.title }, participants: regs.filter(r => r.userId).map(r => ({
+    _id: r._id, name: r.userId.fullName, usn: r.userId.usn, phone: r.userId.phoneNumber, college: r.userId.collegeName, branch: r.userId.branch,
+    semester: r.userId.semester, team: r.teamId?.teamName, status: r.status, checkedIn: (r.checkpoints || []).length > 0, registeredAt: r.createdAt })) });
+}
+
 // GET /api/admin/users – everyone who has created an account or signed in
 export async function allUsers(_req, res) {
   const [users, counts] = await Promise.all([

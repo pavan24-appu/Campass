@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../api';
 import { useApp } from '../context/AppContext';
 import { Accordion } from '../components/Common';
+import ParticipantsList from '../components/ParticipantsList';
 import PaymentReview from '../components/PaymentReview';
 export default function Organizer() {
   const { notify } = useApp(); const [events, setEvents] = useState([]); const [id, setId] = useState(''); const [s, setS] = useState(null); const [msg, setMsg] = useState(''); const [urgent, setUrgent] = useState(false); const [sync, setSync] = useState(null);
@@ -15,6 +16,7 @@ export default function Organizer() {
     {s && <><div className="grid"><div className="card"><div className="muted">Confirmed</div><h1>{s.confirmed}</h1><div className="muted">{s.availableSeats}/{s.capacity} slots free</div></div>
       <div className="card"><div className="muted">Revenue</div><h1>₹{s.revenueINR.toLocaleString('en-IN')}</h1></div>
       <div className="card"><div className="muted">Check-in</div><h1>{s.checkInPct}%</h1><div className="bar"><i style={{ width: `${s.checkInPct}%` }} /></div><div className="muted">{s.checkedIn} of {s.confirmed}</div></div></div>
+      <Accordion title="Participants" defaultOpen><ParticipantsList eventId={id} title={events.find(e => e._id === id)?.title} load={api.organizerParticipants} canDownload /></Accordion>
       <Accordion title="Registrations per day" defaultOpen><div className="row" style={{ alignItems: 'flex-end', height: 120, gap: 8 }}>{s.perDay.map(d => <div key={d._id} style={{ flex: 1, textAlign: 'center' }}><div style={{ height: (d.n / max) * 90, background: 'var(--brand)', borderRadius: 6 }} /><small className="muted">{d._id.slice(-5)}</small></div>)}</div></Accordion>
       <Accordion title="Controls" defaultOpen><div className="row wrapflex"><button className={`btn ${s.registrationOpen ? 'ghost' : 'brand'}`} onClick={async () => { const r = await api.killSwitch(id, !s.registrationOpen); setS({ ...s, registrationOpen: r.registrationOpen }); }}>{s.registrationOpen ? '⏸ Close registrations (kill switch)' : '▶ Reopen registrations'}</button>
         <button className="btn ghost" onClick={async () => setSync(await api.resync(id))}>↻ Re-Sync Sheet</button><button className="btn ghost" onClick={() => api.download(`/organizer/events/${id}/export.csv`, 'attendance.csv').catch(e => notify({ text: e.message }))}>⬇ Attendance CSV</button></div>

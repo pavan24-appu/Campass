@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../api';
 import { useApp } from '../context/AppContext';
+import { Skeleton } from '../components/Skeleton';
 import { fmt } from '../components/Common';
 import { saveCsv, matches } from '../utils';
 
@@ -33,7 +34,7 @@ export default function Registrations() {
       <div className="row wrapflex"><input className="grow" style={{ minWidth: 200 }} placeholder="Search name, USN, phone or team" value={q} onChange={e => setQ(e.target.value)} />
         <select aria-label="Status" style={{ width: 'auto' }} value={status} onChange={e => setStatus(e.target.value)}><option value="">All ({all.length})</option>{Object.entries(STATUS).map(([k, [l]]) => <option key={k} value={k}>{l} ({count(k)})</option>)}</select>
         {admin && <button className="btn ghost sm" disabled={!shown.length} onClick={download}>Download CSV</button>}</div>
-      {!data && <p className="muted">Loading registrations…</p>}
+      {!data && <><Skeleton h={64} /><Skeleton h={64} /><Skeleton h={64} /></>}
       {data && !shown.length && <p className="muted">{all.length ? 'No one matches.' : 'No one has registered for this event yet.'}</p>}
       {admin && data?.autoWhatsApp === false && <p className="muted" style={{ fontSize: 13 }}>Automatic WhatsApp sending is not set up. Use “Open WhatsApp” to send a pass from your own WhatsApp.</p>}
       {shown.map((p, i) => <div key={p._id} className="card">

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../api';
 import { useApp } from '../context/AppContext';
 import { Accordion, Countdown, Modal, fmt, price, useCountdown } from './Common';
+import TypeBadge from './TypeBadge';
 import { CardMenu } from './EventCard';
 import { useCheckout } from '../hooks/useCheckout';
 
@@ -32,23 +33,23 @@ const PHASES = [['REGISTRATION_OPEN', 'Registration Open'], ['SHORTLISTING', 'Sh
 export function HackathonArena({ events }) {
   if (!events.length) return null;
   return <section className="arena"><div className="row between"><div><h2>Hackathons</h2></div><Link to="/hackathons" className="btn ghost sm" style={{ textDecoration: 'none' }}>See all</Link></div>
-    <div className="hscroll" style={{ marginTop: 16 }}>{events.map(e => <div className="card" key={e._id}><div className="row between"><span className="badge brand">{PHASES.find(p => p[0] === e.hackathon?.phase)?.[1]}</span><CardMenu event={e} /></div>
+    <div className="hscroll" style={{ marginTop: 16 }}>{events.map(e => <div className="card" key={e._id}><div className="row between"><span className="row" style={{ gap: 6 }}><TypeBadge type="HACKATHON" /><span className="badge">{PHASES.find(p => p[0] === e.hackathon?.phase)?.[1]}</span></span><CardMenu event={e} /></div>
       <h3 style={{ margin: '10px 0' }}><Link to={`/events/${e._id}`} style={{ textDecoration: 'none' }}>{e.title}</Link></h3>
       <div style={{ fontSize: 28, fontWeight: 700 }}>₹{(e.hackathon?.prizePool || 0).toLocaleString('en-IN')}<span className="muted" style={{ fontSize: 13 }}> prize pool</span></div>
       <div className="muted">Teams of {e.minTeamSize}–{e.maxTeamSize} · {e.availableSeats} team slots left</div>
       <div className="chips" style={{ margin: '10px 0' }}>{e.hackathon?.tracks.map(t => <span key={t} className="badge">{t}</span>)}</div>
       <div className="muted" style={{ marginBottom: 12 }}>Starts in <b><Countdown to={e.startTime} compact /></b></div>
-      <Link to={`/events/${e._id}`} className="btn" style={{ textDecoration: 'none', display: 'block', textAlign: 'center' }}>View & register</Link></div>)}</div></section>;
+      <div className="sticky-cta"><Link to={`/events/${e._id}`} className="btn" style={{ textDecoration: 'none', display: 'block', textAlign: 'center' }}>View & register</Link></div></div>)}</div></section>;
 }
 // ---- Team competitions: tabbed widget, remaining TEAM SLOTS, embedded 3-tab Team Builder ----
 export function TeamCompetitions({ events }) {
   const [sel, setSel] = useState(null);
   return <section><div className="row between wrapflex"><h2>Team Competitions</h2><span className="muted">esports · robotics · dance · debate</span></div>
-    <div className="hscroll" style={{ marginTop: 12 }}>{events.map(e => <div className="card" key={e._id}><div className="row between"><span className="badge">{e.clubName}</span><CardMenu event={e} /></div>
+    <div className="hscroll" style={{ marginTop: 12 }}>{events.map(e => <div className="card" key={e._id}><div className="row between"><span className="row" style={{ gap: 6 }}><TypeBadge type="TEAM" /><span className="badge">{e.clubName}</span></span><CardMenu event={e} /></div>
       <h3 style={{ margin: '8px 0 2px' }}>{e.title}</h3><div className="muted" style={{ fontSize: 14 }}>{fmt(e.startTime)} · {e.venue}</div>
       <div className="row between" style={{ margin: '12px 0' }}><b style={{ fontSize: 20 }}>{price(e.fee)}<span className="muted" style={{ fontSize: 12 }}>{e.fee ? ' /team' : ''}</span></b><span className={`badge ${e.availableSeats ? 'ok' : 'warn'}`}>{e.availableSeats} team slots left</span></div>
       <div className="muted" style={{ marginBottom: 10 }}>{e.minTeamSize}–{e.maxTeamSize} members</div>
-      <button className="btn brand" style={{ width: '100%' }} disabled={!e.availableSeats} onClick={() => setSel(e)}>Register team</button></div>)}</div>
+      <div className="sticky-cta"><button className="btn brand" style={{ width: '100%' }} disabled={!e.availableSeats} onClick={() => setSel(e)}>Register team</button></div></div>)}</div>
     {sel && <TeamBuilder event={sel} onClose={() => setSel(null)} />}</section>;
 }
 export function TeamBuilder({ event, onClose, initialTab = 0, initialCode = '' }) {

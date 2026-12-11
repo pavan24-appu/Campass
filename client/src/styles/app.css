@@ -215,3 +215,18 @@ html:has(.modal-shade),html:has(.drawer){overflow:hidden}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--bar:#fff;--over:#fff}[data-theme=dark]{--bar:#161617;--over:#242426}}
 @media(prefers-reduced-transparency:reduce){:root{--bar:#fff;--over:#fff}[data-theme=dark]{--bar:#161617;--over:#242426}*,*::before{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- loading skeletons ---------- */
+.skel{border-radius:8px;background:linear-gradient(100deg,var(--soft) 30%,rgba(127,127,127,.22) 50%,var(--soft) 70%) 0 0/200% 100%;animation:skel 1.3s linear infinite}
+@keyframes skel{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.skel{animation:none}}
+/* ---------- event kinds ---------- */
+.badge.kind{font-weight:600}
+.badge.kind.solo{background:#e1efff;color:#0a58b8}.badge.kind.team{background:#efe6ff;color:#5b2fb0}.badge.kind.hack{background:#ffe9d6;color:#9a4a00}
+[data-theme=dark] .badge.kind.solo{background:#12294a;color:#8cc2ff}[data-theme=dark] .badge.kind.team{background:#2a1d4a;color:#c3a8ff}[data-theme=dark] .badge.kind.hack{background:#3d2410;color:#ffb877}
+.arena .badge.kind.hack{background:#ffb877;color:#3d2410}
+/* ---------- buttons that stay reachable ---------- */
+.sticky-cta{position:sticky;bottom:10px;z-index:2;padding-top:6px;background:linear-gradient(transparent,var(--surface) 30%)}
+.arena .sticky-cta{background:linear-gradient(transparent,#2c2c2e 30%)}
+.footer-more{display:grid;gap:10px;grid-column:span 2;align-content:start}
+@media(max-width:759px){.footer-more{grid-column:auto}}

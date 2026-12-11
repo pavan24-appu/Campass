@@ -4,6 +4,7 @@ import { useApp } from './context/AppContext';
 import Header from './components/Header';
 import PayModal from './components/PayModal';
 import Footer from './components/Footer';
+import { Skeleton } from './components/Skeleton';
 import TabBar from './components/TabBar';
 import { Toast } from './components/Common';
 import Home from './pages/Home'; import EventDetail from './pages/EventDetail'; import Passes from './pages/Passes'; import Scanner from './pages/Scanner';
@@ -13,7 +14,7 @@ import Invitations from './pages/Invitations'; import Registrations from './page
 import { Announcements, Calendar, MyTeams, JoinInvite } from './pages/Misc';
 // Client guards are UX only – the server enforces every role check.
 const Guard = ({ roles, children }) => { const { user, loading, effectiveRole } = useApp(); const loc = useLocation();
-  if (loading) return <main className="wrap stack">Loading…</main>; if (!user) return <Navigate to="/login" state={{ from: loc }} replace />;
+  if (loading) return <main className="wrap stack" aria-busy="true"><Skeleton h={36} w="50%" /><Skeleton h={120} /><Skeleton h={120} /></main>; if (!user) return <Navigate to="/login" state={{ from: loc }} replace />;
   if (roles && !roles.includes(effectiveRole)) return <Navigate to="/" replace />; return children; };
 export default function App() {
   const { toast, notify } = useApp();

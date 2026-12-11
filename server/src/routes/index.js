@@ -21,6 +21,7 @@ api.get('/organizer/events/:id/stats', ...org, wrap(e.stats)); api.post('/organi
 api.post('/organizer/events/:id/broadcast', ...org, wrap(e.broadcast)); api.post('/organizer/events/:id/resync', ...org, wrap(e.resync));
 api.get('/organizer/events/:id/export.csv', ...org, wrap(e.exportCsv)); api.post('/organizer/events/:id/certificates', ...org, wrap(e.sendCertificates));
 // UPI payment verification
+api.get('/organizer/events/:id/participants', ...org, wrap(ppl.organizerParticipants));
 api.get('/organizer/payments', ...org, wrap(p.reviewQueue)); api.post('/organizer/payments/:id/decision', ...org, wrap(p.review));
 // scanner: the ONLY thing a volunteer can reach besides their own profile
 const gate = [requireRole('VOLUNTEER', 'ORGANIZER', 'ADMIN')];

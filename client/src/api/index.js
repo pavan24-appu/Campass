@@ -68,6 +68,7 @@ export const api = {
     { _id: 'r1', name: 'Asha Rao', usn: '01JST25UCS001', phone: '9876543210', passUrl: 'https://example.com/pass/1', invite: null }, { _id: 'r2', name: 'Vikram Shetty', usn: '01JST25UCS002', phone: '9123456780', passUrl: 'https://example.com/pass/2', invite: null }] })),
   inviteOpened: (id) => pick(() => http(`/invites/registrations/${id}/opened`, { method: 'POST' }), () => wait({ invite: { at: new Date().toISOString(), byName: 'You' } })),
   staffEvents: () => pick(() => http('/staff/events'), () => wait({ events: M.mockEvents.map(e => ({ ...e, counts: {} })) })),
+  organizerParticipants: (id) => pick(() => http(`/organizer/events/${id}/participants`), () => wait({ participants: [] })),
   participants: (id) => pick(() => http(`/staff/events/${id}/participants`), () => wait({ participants: [] })),
   allUsers: () => pick(() => http('/admin/users'), () => wait({ users: [] })),
   sendWhatsApp: (id) => pick(() => http(`/admin/registrations/${id}/whatsapp`, { method: 'POST' }), () => wait({ sent: true })),

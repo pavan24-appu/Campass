@@ -3,7 +3,9 @@ import { api } from '../api';
 import { useApp } from '../context/AppContext';
 import { fmt, price } from '../components/Common';
 import EventForm from '../components/EventForm';
+import ParticipantsList from '../components/ParticipantsList';
 import NoticeManager from '../components/NoticeManager';
+import { Skeleton } from '../components/Skeleton';
 import { Link, useLocation } from 'react-router-dom';
 import { saveCsv, matches } from '../utils';
 
@@ -52,6 +54,17 @@ function Events() {
   </section>;
 }
 
+function Participants() {
+  const [events, setEvents] = useState(null); const [id, setId] = useState('');
+  useEffect(() => { api.adminEvents().then(r => { setEvents(r.events); setId(r.events[0]?._id || ''); }).catch(() => setEvents([])); }, []);
+  if (!events) return <Skeleton h={44} />;
+  if (!events.length) return <p className="muted">No events yet.</p>;
+  const ev = events.find(e => e._id === id);
+  return <section style={{ display: 'grid', gap: 12 }}>
+    <select aria-label="Event" value={id} onChange={e => setId(e.target.value)}>{events.map(e => <option key={e._id} value={e._id}>{e.title} ({e.registrations ?? 0})</option>)}</select>
+    <ParticipantsList eventId={id} title={ev?.title} load={api.organizerParticipants} canDownload />
+    <Link to="/registrations" className="muted" style={{ fontSize: 14 }}>Open the full registrations page (WhatsApp passes)</Link></section>;
+}
 function People() {
   const { user, notify } = useApp(); const [email, setEmail] = useState(''); const [role, setRole] = useState('VOLUNTEER');
   const save = async (ev) => { ev.preventDefault();
@@ -86,7 +99,7 @@ function Users() {
   </section>;
 }
 
-const TABS = { Events, Users, People, Notices: NoticeManager };
+const TABS = { Events, Participants, Users, People, Notices: NoticeManager };
 export default function Admin() {
   const wanted = new URLSearchParams(useLocation().search).get('tab');
   const [tab, setTab] = useState(TABS[wanted] ? wanted : 'Events'); const Tab = TABS[tab];
